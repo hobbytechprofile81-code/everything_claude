@@ -1,12 +1,4 @@
 {
   "version": "1",
-  "marketplaces": [
-    {
-      "name": "everything-claude-code",
-      "source": "github:affaan-m/everything-claude-code",
-      "url": "https://github.com/affaan-m/everything-claude-code",
-      "manifestPath": ".claude-plugin/marketplace.json",
-      "addedAt": "2026-04-01T00:00:00.000Z"
-    }
-  ]
+  "marketplaces": []
 }

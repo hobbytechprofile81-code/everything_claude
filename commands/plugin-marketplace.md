@@ -29,3 +29,5 @@ Manage the registry of plugin marketplace sources. Each marketplace is a GitHub 
 - Marketplace entries are stored in `.claude-plugin/marketplaces.json`.
 - The marketplace `name` is derived from the repository name portion of `<owner/repo>`.
 - After adding a marketplace, install plugins from it with `/plugin-install`.
+- To use the built-in everything-claude-code marketplace, run:
+  `/plugin-marketplace add affaan-m/everything-claude-code`
