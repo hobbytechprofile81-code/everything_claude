@@ -85,7 +85,7 @@ function loadMarketplaces() {
 
   return {
     version: parsed.version || '1',
-    marketplaces: Array.isArray(parsed.marketplaces) ? parsed.marketplaces : []
+    marketplaces: parsed.marketplaces || []
   };
 }
 
@@ -237,7 +237,7 @@ function loadInstalledPlugins() {
 
   return {
     version: parsed.version || '1',
-    plugins: Array.isArray(parsed.plugins) ? parsed.plugins : []
+    plugins: parsed.plugins || []
   };
 }
 
@@ -300,7 +300,14 @@ function recordInstalledPlugin(registry, entry) {
  * @returns {object|null}
  */
 function getInstalledPlugin(registry, name, marketplace) {
-  return registry.plugins.find(p => p.name === name && (marketplace ? p.marketplace === marketplace : true)) || null;
+  const normalizedName = typeof name === 'string' ? name.trim() : '';
+  if (!normalizedName) {
+    return null;
+  }
+  const normalizedMarketplace = marketplace && typeof marketplace === 'string' ? marketplace.trim() : null;
+  return registry.plugins.find(
+    p => p.name === normalizedName && (normalizedMarketplace ? p.marketplace === normalizedMarketplace : true)
+  ) || null;
 }
 
 // ---------------------------------------------------------------------------
