@@ -54,6 +54,10 @@ function parseArgs(argv) {
     }
   }
 
+  if (parsed.json && parsed.command !== 'list' && parsed.command !== 'show') {
+    throw new Error('--json is only supported for "list" and "show"');
+  }
+
   return parsed;
 }
 

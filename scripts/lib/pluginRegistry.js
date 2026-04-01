@@ -13,6 +13,7 @@ const path = require('path');
 
 const MARKETPLACES_FILE = '.claude-plugin/marketplaces.json';
 const INSTALLED_PLUGINS_FILE = '.claude-plugin/installed-plugins.json';
+const DEFAULT_MANIFEST_PATH = '.claude-plugin/marketplace.json';
 
 // Repo root is two levels above scripts/lib/ (scripts/lib/ -> scripts/ -> repo root).
 // This assumption holds as long as the file lives at scripts/lib/pluginRegistry.js
@@ -59,6 +60,10 @@ function loadMarketplaces() {
 
   if (!parsed || typeof parsed !== 'object') {
     throw new Error(`Marketplaces registry at "${filePath}" is not a valid object`);
+  }
+
+  if (parsed.marketplaces !== undefined && !Array.isArray(parsed.marketplaces)) {
+    throw new Error(`Marketplaces registry at "${filePath}" has invalid "marketplaces" field; expected an array`);
   }
 
   return {
@@ -111,7 +116,7 @@ function addMarketplace(registry, entry) {
     name,
     source,
     url: url || deriveUrl(source),
-    manifestPath: '.claude-plugin/marketplace.json',
+    manifestPath: DEFAULT_MANIFEST_PATH,
     addedAt: new Date().toISOString()
   };
 
@@ -181,6 +186,10 @@ function loadInstalledPlugins() {
 
   if (!parsed || typeof parsed !== 'object') {
     throw new Error(`Installed-plugins registry at "${filePath}" is not a valid object`);
+  }
+
+  if (parsed.plugins !== undefined && !Array.isArray(parsed.plugins)) {
+    throw new Error(`Installed-plugins registry at "${filePath}" has invalid "plugins" field; expected an array`);
   }
 
   return {
