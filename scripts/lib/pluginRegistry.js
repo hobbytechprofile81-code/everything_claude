@@ -29,6 +29,40 @@ function eccPath(relPath) {
   return path.join(REPO_ROOT, relPath);
 }
 
+/**
+ * Read and parse a JSON registry file.
+ * Returns the parsed object, or null if the file does not exist.
+ * Throws a descriptive Error on read failure, JSON parse failure, or non-object result.
+ * @param {string} filePath  Absolute path to the file.
+ * @param {string} label     Human-readable name used in error messages.
+ * @returns {object|null}
+ */
+function readJsonFile(filePath, label) {
+  if (!fs.existsSync(filePath)) {
+    return null;
+  }
+
+  let raw;
+  try {
+    raw = fs.readFileSync(filePath, 'utf8');
+  } catch (error) {
+    throw new Error(`Failed to read ${label} at "${filePath}": ${error.message}`);
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    throw new Error(`Failed to parse ${label} at "${filePath}": ${error.message}`);
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error(`${label} at "${filePath}" is not a valid object`);
+  }
+
+  return parsed;
+}
+
 // ---------------------------------------------------------------------------
 // Marketplace registry
 // ---------------------------------------------------------------------------
@@ -39,27 +73,10 @@ function eccPath(relPath) {
  */
 function loadMarketplaces() {
   const filePath = eccPath(MARKETPLACES_FILE);
+  const parsed = readJsonFile(filePath, 'marketplaces registry');
 
-  if (!fs.existsSync(filePath)) {
+  if (!parsed) {
     return { version: '1', marketplaces: [] };
-  }
-
-  let raw;
-  try {
-    raw = fs.readFileSync(filePath, 'utf8');
-  } catch (error) {
-    throw new Error(`Failed to read marketplaces registry at "${filePath}": ${error.message}`);
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (error) {
-    throw new Error(`Failed to parse marketplaces registry at "${filePath}": ${error.message}`);
-  }
-
-  if (!parsed || typeof parsed !== 'object') {
-    throw new Error(`Marketplaces registry at "${filePath}" is not a valid object`);
   }
 
   if (parsed.marketplaces !== undefined && !Array.isArray(parsed.marketplaces)) {
@@ -165,27 +182,10 @@ function getMarketplace(registry, name) {
  */
 function loadInstalledPlugins() {
   const filePath = eccPath(INSTALLED_PLUGINS_FILE);
+  const parsed = readJsonFile(filePath, 'installed-plugins registry');
 
-  if (!fs.existsSync(filePath)) {
+  if (!parsed) {
     return { version: '1', plugins: [] };
-  }
-
-  let raw;
-  try {
-    raw = fs.readFileSync(filePath, 'utf8');
-  } catch (error) {
-    throw new Error(`Failed to read installed-plugins registry at "${filePath}": ${error.message}`);
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (error) {
-    throw new Error(`Failed to parse installed-plugins registry at "${filePath}": ${error.message}`);
-  }
-
-  if (!parsed || typeof parsed !== 'object') {
-    throw new Error(`Installed-plugins registry at "${filePath}" is not a valid object`);
   }
 
   if (parsed.plugins !== undefined && !Array.isArray(parsed.plugins)) {

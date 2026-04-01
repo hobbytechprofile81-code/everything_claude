@@ -47,7 +47,7 @@ function parseArgs(argv) {
       parsed.json = true;
     } else if (args[i] === '--help' || args[i] === '-h') {
       parsed.help = true;
-    } else if (args[i].startsWith('-')) {
+    } else if (args[i].startsWith('--')) {
       throw new Error(`Unknown flag: ${args[i]}`);
     } else {
       parsed.positional.push(args[i]);
