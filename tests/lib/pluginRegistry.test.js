@@ -8,15 +8,7 @@
 
 const assert = require('assert');
 
-const {
-  addMarketplace,
-  removeMarketplace,
-  getMarketplace,
-  recordInstalledPlugin,
-  getInstalledPlugin,
-  parseInstallSpecifier,
-  deriveUrl,
-} = require('../../scripts/lib/pluginRegistry');
+const { addMarketplace, removeMarketplace, getMarketplace, recordInstalledPlugin, getInstalledPlugin, parseInstallSpecifier, deriveUrl } = require('../../scripts/lib/pluginRegistry');
 
 let passed = 0;
 let failed = 0;
@@ -41,10 +33,7 @@ console.log('\n=== Testing pluginRegistry.js ===\n');
 console.log('deriveUrl:');
 
 test('github: prefix maps to https://github.com', () => {
-  assert.strictEqual(
-    deriveUrl('github:affaan-m/everything-claude-code'),
-    'https://github.com/affaan-m/everything-claude-code'
-  );
+  assert.strictEqual(deriveUrl('github:affaan-m/everything-claude-code'), 'https://github.com/affaan-m/everything-claude-code');
 });
 
 test('unknown scheme passes through unchanged', () => {
@@ -96,7 +85,7 @@ test('addMarketplace adds an entry', () => {
   const updated = addMarketplace(registry, {
     name: 'test-market',
     source: 'github:owner/repo',
-    url: 'https://github.com/owner/repo',
+    url: 'https://github.com/owner/repo'
   });
   assert.strictEqual(updated.marketplaces.length, 1);
   assert.strictEqual(updated.marketplaces[0].name, 'test-market');
@@ -116,17 +105,11 @@ test('addMarketplace throws if name already exists', () => {
 });
 
 test('addMarketplace throws if name missing', () => {
-  assert.throws(
-    () => addMarketplace({ version: '1', marketplaces: [] }, { source: 'github:a/b' }),
-    /name is required/
-  );
+  assert.throws(() => addMarketplace({ version: '1', marketplaces: [] }, { source: 'github:a/b' }), /name is required/);
 });
 
 test('addMarketplace throws if source missing', () => {
-  assert.throws(
-    () => addMarketplace({ version: '1', marketplaces: [] }, { name: 'x' }),
-    /source is required/
-  );
+  assert.throws(() => addMarketplace({ version: '1', marketplaces: [] }, { name: 'x' }), /source is required/);
 });
 
 test('removeMarketplace removes an entry', () => {
@@ -137,10 +120,7 @@ test('removeMarketplace removes an entry', () => {
 });
 
 test('removeMarketplace throws if not found', () => {
-  assert.throws(
-    () => removeMarketplace({ version: '1', marketplaces: [] }, 'ghost'),
-    /not registered/
-  );
+  assert.throws(() => removeMarketplace({ version: '1', marketplaces: [] }, 'ghost'), /not registered/);
 });
 
 test('getMarketplace returns null when not found', () => {
@@ -166,7 +146,7 @@ test('recordInstalledPlugin adds an entry', () => {
     name: 'my-plugin',
     marketplace: 'my-market',
     version: '1.0.0',
-    source: 'github:a/b',
+    source: 'github:a/b'
   });
   assert.strictEqual(updated.plugins.length, 1);
   assert.strictEqual(updated.plugins[0].name, 'my-plugin');
@@ -175,10 +155,16 @@ test('recordInstalledPlugin adds an entry', () => {
 test('recordInstalledPlugin overwrites existing name+marketplace entry', () => {
   let registry = { version: '1', plugins: [] };
   registry = recordInstalledPlugin(registry, {
-    name: 'p', marketplace: 'm', version: '1.0.0', source: 's',
+    name: 'p',
+    marketplace: 'm',
+    version: '1.0.0',
+    source: 's'
   });
   const updated = recordInstalledPlugin(registry, {
-    name: 'p', marketplace: 'm', version: '2.0.0', source: 's',
+    name: 'p',
+    marketplace: 'm',
+    version: '2.0.0',
+    source: 's'
   });
   assert.strictEqual(updated.plugins.length, 1);
   assert.strictEqual(updated.plugins[0].version, '2.0.0');
@@ -191,17 +177,11 @@ test('recordInstalledPlugin does not mutate original registry', () => {
 });
 
 test('recordInstalledPlugin throws if name missing', () => {
-  assert.throws(
-    () => recordInstalledPlugin({ version: '1', plugins: [] }, { marketplace: 'm' }),
-    /name is required/
-  );
+  assert.throws(() => recordInstalledPlugin({ version: '1', plugins: [] }, { marketplace: 'm' }), /name is required/);
 });
 
 test('recordInstalledPlugin throws if marketplace missing', () => {
-  assert.throws(
-    () => recordInstalledPlugin({ version: '1', plugins: [] }, { name: 'p' }),
-    /Marketplace name is required/
-  );
+  assert.throws(() => recordInstalledPlugin({ version: '1', plugins: [] }, { name: 'p' }), /Marketplace name is required/);
 });
 
 test('getInstalledPlugin returns null when not found', () => {
@@ -215,7 +195,7 @@ test('getInstalledPlugin finds by name and marketplace', () => {
     name: 'everything-claude-code',
     marketplace: 'everything-claude-code',
     version: '1.9.0',
-    source: 'github:affaan-m/everything-claude-code',
+    source: 'github:affaan-m/everything-claude-code'
   });
   const entry = getInstalledPlugin(registry, 'everything-claude-code', 'everything-claude-code');
   assert.ok(entry, 'entry should be found');
@@ -225,7 +205,10 @@ test('getInstalledPlugin finds by name and marketplace', () => {
 test('getInstalledPlugin without marketplace matches first name match', () => {
   let registry = { version: '1', plugins: [] };
   registry = recordInstalledPlugin(registry, {
-    name: 'p', marketplace: 'market-a', version: '1.0.0', source: 's',
+    name: 'p',
+    marketplace: 'market-a',
+    version: '1.0.0',
+    source: 's'
   });
   const entry = getInstalledPlugin(registry, 'p');
   assert.ok(entry);

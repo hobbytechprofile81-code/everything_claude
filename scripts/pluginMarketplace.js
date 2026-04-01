@@ -11,14 +11,7 @@
  *   node scripts/pluginMarketplace.js show <name> [--json]
  */
 
-const {
-  loadMarketplaces,
-  saveMarketplaces,
-  addMarketplace,
-  removeMarketplace,
-  getMarketplace,
-  deriveUrl,
-} = require('./lib/pluginRegistry');
+const { loadMarketplaces, saveMarketplaces, addMarketplace, removeMarketplace, getMarketplace, deriveUrl } = require('./lib/pluginRegistry');
 
 function showHelp(exitCode = 0) {
   console.log(`
@@ -84,9 +77,7 @@ function cmdAdd(positional) {
 
   // Validate rough shape: "owner/repo"
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(ownerRepo)) {
-    throw new Error(
-      `"${ownerRepo}" does not look like a valid GitHub owner/repo (expected owner/repo)`
-    );
+    throw new Error(`"${ownerRepo}" does not look like a valid GitHub owner/repo (expected owner/repo)`);
   }
 
   const name = nameFromOwnerRepo(ownerRepo);
