@@ -16,15 +16,7 @@
  *   node scripts/pluginInstall.js --list
  */
 
-const {
-  loadMarketplaces,
-  loadInstalledPlugins,
-  saveInstalledPlugins,
-  recordInstalledPlugin,
-  getMarketplace,
-  getInstalledPlugin,
-  parseInstallSpecifier,
-} = require('./lib/pluginRegistry');
+const { loadMarketplaces, loadInstalledPlugins, saveInstalledPlugins, recordInstalledPlugin, getMarketplace, getInstalledPlugin, parseInstallSpecifier } = require('./lib/pluginRegistry');
 
 function showHelp(exitCode = 0) {
   console.log(`
@@ -61,7 +53,7 @@ function parseArgs(argv) {
     list: false,
     dryRun: false,
     json: false,
-    help: false,
+    help: false
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -83,6 +75,18 @@ function parseArgs(argv) {
     } else {
       throw new Error(`Unknown flag: ${arg}`);
     }
+  }
+
+  if (parsed.list && parsed.specifier) {
+    throw new Error('--list cannot be combined with a plugin specifier');
+  }
+
+  if (parsed.list && parsed.dryRun) {
+    throw new Error('--dry-run cannot be combined with --list');
+  }
+
+  if (parsed.json && !parsed.list) {
+    throw new Error('--json requires --list');
   }
 
   return parsed;
@@ -118,35 +122,28 @@ function cmdInstall(specifier, dryRun) {
   const { name, marketplace } = parseInstallSpecifier(specifier);
 
   if (!marketplace) {
-    throw new Error(
-      `No marketplace specified in "${specifier}". Use the format <plugin>@<marketplace>.`
-    );
+    throw new Error(`No marketplace specified in "${specifier}". Use the format <plugin>@<marketplace>.`);
   }
 
   const marketplaceRegistry = loadMarketplaces();
   const marketplaceEntry = getMarketplace(marketplaceRegistry, marketplace);
 
   if (!marketplaceEntry) {
-    throw new Error(
-      `Marketplace "${marketplace}" is not registered. ` +
-        `Run: node scripts/pluginMarketplace.js add <owner/repo>`
-    );
+    throw new Error(`Marketplace "${marketplace}" is not registered. ` + `Run: node scripts/pluginMarketplace.js add <owner/repo>`);
   }
 
   const pluginRegistry = loadInstalledPlugins();
   const existing = getInstalledPlugin(pluginRegistry, name, marketplace);
 
   if (existing && !dryRun) {
-    console.log(
-      `Plugin "${name}@${marketplace}" is already installed (version ${existing.version}). Reinstalling.`
-    );
+    console.log(`Plugin "${name}@${marketplace}" is already installed (version ${existing.version}). Reinstalling.`);
   }
 
   const pluginEntry = {
     name,
     marketplace,
     version: 'latest',
-    source: marketplaceEntry.source,
+    source: marketplaceEntry.source
   };
 
   if (dryRun) {

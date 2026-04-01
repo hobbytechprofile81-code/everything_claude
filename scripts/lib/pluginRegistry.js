@@ -43,21 +43,28 @@ function loadMarketplaces() {
     return { version: '1', marketplaces: [] };
   }
 
+  let raw;
   try {
-    const raw = fs.readFileSync(filePath, 'utf8');
-    const parsed = JSON.parse(raw);
-
-    if (!parsed || typeof parsed !== 'object') {
-      return { version: '1', marketplaces: [] };
-    }
-
-    return {
-      version: parsed.version || '1',
-      marketplaces: Array.isArray(parsed.marketplaces) ? parsed.marketplaces : [],
-    };
-  } catch {
-    return { version: '1', marketplaces: [] };
+    raw = fs.readFileSync(filePath, 'utf8');
+  } catch (error) {
+    throw new Error(`Failed to read marketplaces registry at "${filePath}": ${error.message}`);
   }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    throw new Error(`Failed to parse marketplaces registry at "${filePath}": ${error.message}`);
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error(`Marketplaces registry at "${filePath}" is not a valid object`);
+  }
+
+  return {
+    version: parsed.version || '1',
+    marketplaces: Array.isArray(parsed.marketplaces) ? parsed.marketplaces : []
+  };
 }
 
 /**
@@ -82,13 +89,15 @@ function saveMarketplaces(registry) {
  * @returns {{ version: string, marketplaces: Array<object> }}
  */
 function addMarketplace(registry, entry) {
-  const { name, source, url } = entry;
+  const { url } = entry;
+  const name = typeof entry.name === 'string' ? entry.name.trim() : '';
+  const source = typeof entry.source === 'string' ? entry.source.trim() : '';
 
-  if (!name || typeof name !== 'string') {
+  if (!name) {
     throw new Error('Marketplace name is required');
   }
 
-  if (!source || typeof source !== 'string') {
+  if (!source) {
     throw new Error('Marketplace source is required (e.g. github:owner/repo)');
   }
 
@@ -103,12 +112,12 @@ function addMarketplace(registry, entry) {
     source,
     url: url || deriveUrl(source),
     manifestPath: '.claude-plugin/marketplace.json',
-    addedAt: new Date().toISOString(),
+    addedAt: new Date().toISOString()
   };
 
   return {
     ...registry,
-    marketplaces: [...registry.marketplaces, newEntry],
+    marketplaces: [...registry.marketplaces, newEntry]
   };
 }
 
@@ -127,7 +136,7 @@ function removeMarketplace(registry, name) {
 
   return {
     ...registry,
-    marketplaces: registry.marketplaces.filter((_, i) => i !== index),
+    marketplaces: registry.marketplaces.filter((_, i) => i !== index)
   };
 }
 
@@ -156,21 +165,28 @@ function loadInstalledPlugins() {
     return { version: '1', plugins: [] };
   }
 
+  let raw;
   try {
-    const raw = fs.readFileSync(filePath, 'utf8');
-    const parsed = JSON.parse(raw);
-
-    if (!parsed || typeof parsed !== 'object') {
-      return { version: '1', plugins: [] };
-    }
-
-    return {
-      version: parsed.version || '1',
-      plugins: Array.isArray(parsed.plugins) ? parsed.plugins : [],
-    };
-  } catch {
-    return { version: '1', plugins: [] };
+    raw = fs.readFileSync(filePath, 'utf8');
+  } catch (error) {
+    throw new Error(`Failed to read installed-plugins registry at "${filePath}": ${error.message}`);
   }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    throw new Error(`Failed to parse installed-plugins registry at "${filePath}": ${error.message}`);
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error(`Installed-plugins registry at "${filePath}" is not a valid object`);
+  }
+
+  return {
+    version: parsed.version || '1',
+    plugins: Array.isArray(parsed.plugins) ? parsed.plugins : []
+  };
 }
 
 /**
@@ -196,31 +212,31 @@ function saveInstalledPlugins(registry) {
  * @returns {{ version: string, plugins: Array<object> }}
  */
 function recordInstalledPlugin(registry, entry) {
-  const { name, marketplace, version, source } = entry;
+  const { version, source } = entry;
+  const name = typeof entry.name === 'string' ? entry.name.trim() : '';
+  const marketplace = typeof entry.marketplace === 'string' ? entry.marketplace.trim() : '';
 
-  if (!name || typeof name !== 'string') {
+  if (!name) {
     throw new Error('Plugin name is required');
   }
 
-  if (!marketplace || typeof marketplace !== 'string') {
+  if (!marketplace) {
     throw new Error('Marketplace name is required');
   }
 
-  const filtered = registry.plugins.filter(
-    p => !(p.name === name && p.marketplace === marketplace)
-  );
+  const filtered = registry.plugins.filter(p => !(p.name === name && p.marketplace === marketplace));
 
   const newEntry = {
     name,
     marketplace,
     version: version || 'unknown',
     source: source || '',
-    installedAt: new Date().toISOString(),
+    installedAt: new Date().toISOString()
   };
 
   return {
     ...registry,
-    plugins: [...filtered, newEntry],
+    plugins: [...filtered, newEntry]
   };
 }
 
@@ -232,11 +248,7 @@ function recordInstalledPlugin(registry, entry) {
  * @returns {object|null}
  */
 function getInstalledPlugin(registry, name, marketplace) {
-  return (
-    registry.plugins.find(
-      p => p.name === name && (marketplace ? p.marketplace === marketplace : true)
-    ) || null
-  );
+  return registry.plugins.find(p => p.name === name && (marketplace ? p.marketplace === marketplace : true)) || null;
 }
 
 // ---------------------------------------------------------------------------
@@ -267,14 +279,19 @@ function parseInstallSpecifier(specifier) {
     throw new Error('Install specifier must be a non-empty string');
   }
 
-  const atIndex = specifier.indexOf('@');
-
-  if (atIndex === -1) {
-    return { name: specifier.trim(), marketplace: null };
+  const trimmed = specifier.trim();
+  if (!trimmed) {
+    throw new Error('Install specifier must be a non-empty string');
   }
 
-  const name = specifier.slice(0, atIndex).trim();
-  const marketplace = specifier.slice(atIndex + 1).trim();
+  const atIndex = trimmed.indexOf('@');
+
+  if (atIndex === -1) {
+    return { name: trimmed, marketplace: null };
+  }
+
+  const name = trimmed.slice(0, atIndex).trim();
+  const marketplace = trimmed.slice(atIndex + 1).trim();
 
   if (!name) {
     throw new Error(`Invalid install specifier "${specifier}": plugin name is empty`);
@@ -297,5 +314,5 @@ module.exports = {
   deriveUrl,
   // exposed for testing
   MARKETPLACES_FILE,
-  INSTALLED_PLUGINS_FILE,
+  INSTALLED_PLUGINS_FILE
 };

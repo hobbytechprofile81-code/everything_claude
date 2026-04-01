@@ -72,6 +72,10 @@ test('empty string throws', () => {
   assert.throws(() => parseInstallSpecifier(''), /non-empty string/);
 });
 
+test('whitespace-only string throws', () => {
+  assert.throws(() => parseInstallSpecifier('   '), /non-empty string/);
+});
+
 test('@ at start (empty plugin name) throws', () => {
   assert.throws(() => parseInstallSpecifier('@marketplace'), /plugin name is empty/);
 });

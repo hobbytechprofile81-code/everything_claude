@@ -54,10 +54,10 @@ function parseArgs(argv) {
       parsed.json = true;
     } else if (args[i] === '--help' || args[i] === '-h') {
       parsed.help = true;
-    } else if (!args[i].startsWith('--')) {
-      parsed.positional.push(args[i]);
-    } else {
+    } else if (args[i].startsWith('-')) {
       throw new Error(`Unknown flag: ${args[i]}`);
+    } else {
+      parsed.positional.push(args[i]);
     }
   }
 
@@ -76,7 +76,7 @@ function nameFromOwnerRepo(ownerRepo) {
 }
 
 function cmdAdd(positional) {
-  if (!positional[0]) {
+  if (positional.length !== 1) {
     throw new Error('Usage: marketplace add <owner/repo>');
   }
 
@@ -101,7 +101,7 @@ function cmdAdd(positional) {
 }
 
 function cmdRemove(positional) {
-  if (!positional[0]) {
+  if (positional.length !== 1) {
     throw new Error('Usage: marketplace remove <name>');
   }
 
@@ -113,7 +113,11 @@ function cmdRemove(positional) {
   console.log(`Marketplace "${name}" removed`);
 }
 
-function cmdList(json) {
+function cmdList(positional, json) {
+  if (positional.length > 0) {
+    throw new Error('"list" takes no positional arguments');
+  }
+
   const registry = loadMarketplaces();
 
   if (json) {
@@ -136,7 +140,7 @@ function cmdList(json) {
 }
 
 function cmdShow(positional, json) {
-  if (!positional[0]) {
+  if (positional.length !== 1) {
     throw new Error('Usage: marketplace show <name>');
   }
 
@@ -176,7 +180,7 @@ function main() {
         cmdRemove(options.positional);
         break;
       case 'list':
-        cmdList(options.json);
+        cmdList(options.positional, options.json);
         break;
       case 'show':
         cmdShow(options.positional, options.json);
