@@ -90,6 +90,23 @@ function loadMarketplaces() {
 }
 
 /**
+ * Atomically write JSON data to filePath by writing to a temp file then renaming.
+ * Protects against partial-write corruption on process interruption.
+ * @param {string} filePath
+ * @param {object} data
+ */
+function writeJsonAtomic(filePath, data) {
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+    fs.renameSync(tmpPath, filePath);
+  } catch (error) {
+    try { fs.unlinkSync(tmpPath); } catch (_) { /* ignore cleanup error */ }
+    throw error;
+  }
+}
+
+/**
  * Persist the marketplaces registry to disk.
  * @param {{ version: string, marketplaces: Array<object> }} registry
  */
@@ -101,7 +118,7 @@ function saveMarketplaces(registry) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
 
-  fs.writeFileSync(filePath, JSON.stringify(registry, null, 2) + '\n', 'utf8');
+  writeJsonAtomic(filePath, registry);
 }
 
 /**
@@ -150,10 +167,15 @@ function addMarketplace(registry, entry) {
  * @returns {{ version: string, marketplaces: Array<object> }}
  */
 function removeMarketplace(registry, name) {
-  const index = registry.marketplaces.findIndex(m => m.name === name);
+  const normalizedName = typeof name === 'string' ? name.trim() : '';
+  if (!normalizedName) {
+    throw new Error('Marketplace name is required');
+  }
+
+  const index = registry.marketplaces.findIndex(m => m.name === normalizedName);
 
   if (index === -1) {
-    throw new Error(`Marketplace "${name}" is not registered`);
+    throw new Error(`Marketplace "${normalizedName}" is not registered`);
   }
 
   return {
@@ -169,7 +191,11 @@ function removeMarketplace(registry, name) {
  * @returns {object|null}
  */
 function getMarketplace(registry, name) {
-  return registry.marketplaces.find(m => m.name === name) || null;
+  const normalizedName = typeof name === 'string' ? name.trim() : '';
+  if (!normalizedName) {
+    return null;
+  }
+  return registry.marketplaces.find(m => m.name === normalizedName) || null;
 }
 
 // ---------------------------------------------------------------------------
@@ -210,7 +236,7 @@ function saveInstalledPlugins(registry) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
 
-  fs.writeFileSync(filePath, JSON.stringify(registry, null, 2) + '\n', 'utf8');
+  writeJsonAtomic(filePath, registry);
 }
 
 /**
@@ -306,7 +332,11 @@ function parseInstallSpecifier(specifier) {
     throw new Error(`Invalid install specifier "${specifier}": plugin name is empty`);
   }
 
-  return { name, marketplace: marketplace || null };
+  if (!marketplace) {
+    throw new Error(`Invalid install specifier "${specifier}": marketplace name is empty`);
+  }
+
+  return { name, marketplace };
 }
 
 module.exports = {

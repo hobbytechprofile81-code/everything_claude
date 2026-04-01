@@ -69,6 +69,10 @@ test('@ at start (empty plugin name) throws', () => {
   assert.throws(() => parseInstallSpecifier('@marketplace'), /plugin name is empty/);
 });
 
+test('trailing @ (empty marketplace) throws', () => {
+  assert.throws(() => parseInstallSpecifier('my-plugin@'), /marketplace name is empty/);
+});
+
 test('multiple @ signs: first @ is the delimiter', () => {
   const result = parseInstallSpecifier('plugin@market@place');
   assert.strictEqual(result.name, 'plugin');
