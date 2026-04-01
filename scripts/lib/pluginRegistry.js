@@ -305,9 +305,7 @@ function getInstalledPlugin(registry, name, marketplace) {
     return null;
   }
   const normalizedMarketplace = marketplace && typeof marketplace === 'string' ? marketplace.trim() : null;
-  return registry.plugins.find(
-    p => p.name === normalizedName && (normalizedMarketplace ? p.marketplace === normalizedMarketplace : true)
-  ) || null;
+  return registry.plugins.find(p => p.name === normalizedName && (normalizedMarketplace ? p.marketplace === normalizedMarketplace : true)) || null;
 }
 
 // ---------------------------------------------------------------------------
