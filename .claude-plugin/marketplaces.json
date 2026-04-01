@@ -1,5 +1,4 @@
 {
-  "$schema": "../schemas/marketplaces.schema.json",
   "version": "1",
   "marketplaces": [
     {

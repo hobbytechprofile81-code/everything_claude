@@ -1,12 +1,4 @@
 {
   "version": "1",
-  "plugins": [
-    {
-      "name": "everything-claude-code",
-      "marketplace": "everything-claude-code",
-      "version": "latest",
-      "source": "github:affaan-m/everything-claude-code",
-      "installedAt": "2026-04-01T10:10:09.085Z"
-    }
-  ]
+  "plugins": []
 }

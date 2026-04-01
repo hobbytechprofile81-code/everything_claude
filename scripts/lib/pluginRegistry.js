@@ -14,7 +14,9 @@ const path = require('path');
 const MARKETPLACES_FILE = '.claude-plugin/marketplaces.json';
 const INSTALLED_PLUGINS_FILE = '.claude-plugin/installed-plugins.json';
 
-// Repo root is two levels above scripts/lib/
+// Repo root is two levels above scripts/lib/ (scripts/lib/ -> scripts/ -> repo root).
+// This assumption holds as long as the file lives at scripts/lib/pluginRegistry.js
+// inside a cloned copy of the repository. Do not symlink or relocate this file.
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 /**

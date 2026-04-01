@@ -4,6 +4,12 @@
 /**
  * Plugin install CLI.
  *
+ * NOTE: This command records install intent (metadata) in
+ * .claude-plugin/installed-plugins.json. It does NOT download or deploy plugin
+ * assets — actual file installation is performed by the ECC install runtime
+ * (scripts/install-apply.js). Use this command to register which plugins are
+ * declared for a project; use `ecc install` to materialise them.
+ *
  * Usage:
  *   node scripts/pluginInstall.js <plugin>@<marketplace>
  *   node scripts/pluginInstall.js <plugin>@<marketplace> --dry-run
@@ -144,7 +150,7 @@ function cmdInstall(specifier, dryRun) {
   };
 
   if (dryRun) {
-    console.log('[dry-run] Would install plugin:');
+    console.log('[dry-run] Would register plugin (metadata only — run "ecc install" to deploy assets):');
     console.log(`  name:        ${pluginEntry.name}`);
     console.log(`  marketplace: ${pluginEntry.marketplace}`);
     console.log(`  source:      ${pluginEntry.source}`);
@@ -155,9 +161,10 @@ function cmdInstall(specifier, dryRun) {
   const updated = recordInstalledPlugin(pluginRegistry, pluginEntry);
   saveInstalledPlugins(updated);
 
-  console.log(`Plugin "${name}" installed from marketplace "${marketplace}"`);
+  console.log(`Plugin "${name}" registered from marketplace "${marketplace}"`);
   console.log(`  source: ${marketplaceEntry.source}`);
   console.log(`  url:    ${marketplaceEntry.url}`);
+  console.log(`  note:   install intent recorded — run "ecc install" to deploy plugin assets`);
 }
 
 function main() {
