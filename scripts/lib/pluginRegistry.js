@@ -97,8 +97,21 @@ function loadMarketplaces() {
  */
 function writeJsonAtomic(filePath, data) {
   const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+
+  // Preserve the existing file's permissions so rename doesn't silently
+  // reset them to the process umask (e.g. 0600 → 0644).
+  let existingMode = null;
+  try {
+    existingMode = fs.statSync(filePath).mode & 0o777;
+  } catch (_) {
+    /* file doesn't exist yet — use default mode */
+  }
+
   try {
     fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+    if (existingMode !== null) {
+      fs.chmodSync(tmpPath, existingMode);
+    }
     fs.renameSync(tmpPath, filePath);
   } catch (error) {
     try {
