@@ -101,7 +101,11 @@ function writeJsonAtomic(filePath, data) {
     fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
     fs.renameSync(tmpPath, filePath);
   } catch (error) {
-    try { fs.unlinkSync(tmpPath); } catch (_) { /* ignore cleanup error */ }
+    try {
+      fs.unlinkSync(tmpPath);
+    } catch (_) {
+      /* ignore cleanup error */
+    }
     throw error;
   }
 }
