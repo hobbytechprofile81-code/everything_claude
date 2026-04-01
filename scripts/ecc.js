@@ -49,6 +49,14 @@ const COMMANDS = {
     script: 'uninstall.js',
     description: 'Remove ECC-managed files recorded in install-state',
   },
+  marketplace: {
+    script: 'pluginMarketplace.js',
+    description: 'Manage plugin marketplace sources (add/remove/list/show)',
+  },
+  'plugin-install': {
+    script: 'pluginInstall.js',
+    description: 'Install a plugin from a registered marketplace',
+  },
 };
 
 const PRIMARY_COMMANDS = [
@@ -62,6 +70,8 @@ const PRIMARY_COMMANDS = [
   'sessions',
   'session-inspect',
   'uninstall',
+  'marketplace',
+  'plugin-install',
 ];
 
 function showHelp(exitCode = 0) {
@@ -95,6 +105,10 @@ Examples:
   ecc sessions session-active --json
   ecc session-inspect claude:latest
   ecc uninstall --target antigravity --dry-run
+  ecc marketplace add affaan-m/everything-claude-code
+  ecc marketplace list
+  ecc plugin-install everything-claude-code@everything-claude-code
+  ecc plugin-install --list
 `);
 
   process.exit(exitCode);
